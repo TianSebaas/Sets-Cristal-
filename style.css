@@ -1,18 +1,41 @@
 body {
     font-family: Arial, sans-serif;
-    background-color: #1e1e1e;
+    background: #1e1e2f;
     color: white;
-    display: flex;
-    justify-content: center;
-    margin-top: 50px;
+    margin: 0;
 }
 
 .container {
-    background: #2c2c2c;
+    width: 1000px;
+    margin: auto;
     padding: 20px;
-    border-radius: 10px;
-    width: 900px;
 }
+
+/* ABAS */
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-button {
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    background: #333;
+    color: white;
+    border-radius: 6px;
+}
+
+.tab-button.active {
+    background: #4a90e2;
+}
+
+.aba { display: none; }
+.aba.ativa { display: block; }
+
+/* INVENTÁRIO */
 
 ul {
     list-style: none;
@@ -23,62 +46,122 @@ ul {
 }
 
 .item {
-    background: #3a3a3a;
+    background: #2c2c3e;
     padding: 15px;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .topo {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
+    gap: 10px;
 }
 
-.topo img {
-    width: 70px;
-    height: 70px;
-    border-radius: 6px;
-}
+.topo img { width: 50px; }
 
-.status {
-    font-size: 14px;
-    margin-bottom: 8px;
-}
-
-/* 🔥 STATUS ALINHADO */
 .status-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.status-item strong {
-    margin-left: 4px;
-}
-
-.status-item.animar {
-    transform: scale(1.1);
-    color: #00ff88;
-}
-
-/* 🔥 CRISTAL ALINHADO */
-.controle {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.cristal-icon {
-    width: 22px;
-    height: 22px;
     display: block;
+    margin-bottom: 4px;
 }
 
-input {
-    width: 60px;
-    padding: 4px;
+.controle {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.controle input {
+    width: 50px;
+    padding: 3px;
+    text-align: center;
     border-radius: 4px;
     border: none;
+}
+
+.cristal-icon { width: 22px; }
+
+/* CALCULADORA */
+
+.grid-selecao {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.item-selecao {
+    background: #3a3a50;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.item-selecao img {
+    width: 40px;
+    display: block;
+    margin: 0 auto 5px;
+}
+
+.item-selecao:hover {
+    transform: scale(1.05);
+}
+
+.item-selecao.ativo {
+    border: 2px solid #4a90e2;
+    background: #4a90e2;
+}
+
+.calculadora {
+    background: #2c2c3e;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 500px;
+}
+
+.preview-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.preview-item img { width: 50px; }
+
+#inputsStatus {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.linha-status {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.linha-status label {
+    min-width: 200px;
+}
+
+.linha-status input {
+    width: 70px;
+    padding: 5px;
+    text-align: center;
+    border-radius: 6px;
+    border: none;
+}
+
+.cristal-resultado {
+    width: 24px;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+#resultado {
+    margin-top: 20px;
+    font-size: 20px;
+    color: #4a90e2;
 }

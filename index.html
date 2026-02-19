@@ -7,12 +7,47 @@
 </head>
 <body>
 
-    <div class="container">
-        <h1>Inventário</h1>
+<div class="container">
+
+    <div class="tabs">
+        <!-- Muda só o TEXTO, mantém o ID inventario -->
+        <button class="tab-button active" onclick="trocarAba('inventario')">
+            Itens Perfeitos
+        </button>
+
+        <button class="tab-button" onclick="trocarAba('calculadora')">
+            Calculadora
+        </button>
+    </div>
+
+    <!-- ABA INVENTÁRIO -->
+    <div id="inventario" class="aba ativa">
+        <h1>Itens Perfeitos</h1>
         <ul id="lista"></ul>
     </div>
 
-    <script src="database.js"></script>
-    <script src="script.js"></script>
+    <!-- CALCULADORA -->
+    <div id="calculadora" class="aba">
+        <h1>Calculadora de Cristais</h1>
+
+        <div id="selecaoItens" class="grid-selecao"></div>
+
+        <div class="calculadora">
+            <div class="preview-item">
+                <img id="previewImagem" src="" alt="">
+                <strong id="previewNome"></strong>
+            </div>
+
+            <div id="inputsStatus"></div>
+
+            <h2 id="resultado"></h2>
+        </div>
+    </div>
+
+</div>
+
+<script src="database.js"></script>
+<script src="script.js"></script>
+
 </body>
 </html>

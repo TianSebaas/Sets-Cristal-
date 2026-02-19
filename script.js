@@ -1,3 +1,27 @@
+const iconesStatus = {
+    vit: "❤️",
+    def: "🛡",
+    atk: "⚔",
+    pen: "🗡"
+};
+
+// ===== ABAS =====
+
+function trocarAba(nome) {
+    document.querySelectorAll(".aba").forEach(a => a.classList.remove("ativa"));
+    document.querySelectorAll(".tab-button").forEach(b => b.classList.remove("active"));
+
+    document.getElementById(nome).classList.add("ativa");
+
+    if (nome === "inventario") {
+        document.querySelectorAll(".tab-button")[0].classList.add("active");
+    } else {
+        document.querySelectorAll(".tab-button")[1].classList.add("active");
+    }
+}
+
+// ===== INVENTÁRIO =====
+
 function renderizarItens() {
     const lista = document.getElementById("lista");
     lista.innerHTML = "";
@@ -7,13 +31,11 @@ function renderizarItens() {
         const li = document.createElement("li");
         li.classList.add("item");
 
-        // TOPO (imagem + nome)
         const topo = document.createElement("div");
         topo.classList.add("topo");
 
         const img = document.createElement("img");
         img.src = item.imagem;
-        img.alt = item.nome;
 
         const nome = document.createElement("strong");
         nome.textContent = item.nome;
@@ -21,11 +43,8 @@ function renderizarItens() {
         topo.appendChild(img);
         topo.appendChild(nome);
 
-        // STATUS
         const status = document.createElement("div");
-        status.classList.add("status");
 
-        // CONTROLE CRISTAL
         const controle = document.createElement("div");
         controle.classList.add("controle");
 
@@ -45,41 +64,24 @@ function renderizarItens() {
             const cristais = parseInt(inputCristais.value) || 0;
             status.innerHTML = "";
 
-            function criarStatus(texto, valorFinal) {
+            function criarStatus(tipo, valorFinal) {
                 const span = document.createElement("span");
                 span.classList.add("status-item");
-                span.innerHTML = `${texto}: <strong>${valorFinal}</strong>`;
+                span.innerHTML = `${iconesStatus[tipo]} ${tipo.toUpperCase()}: <strong>${valorFinal}</strong>`;
                 status.appendChild(span);
-
-                span.classList.add("animar");
-                setTimeout(() => {
-                    span.classList.remove("animar");
-                }, 300);
             }
 
-            if (item.vit !== undefined) {
-                const reducao = (item.reducao?.vit || 0) * cristais;
-                const valor = Math.max(0, item.vit - reducao);
-                criarStatus("❤️ Vit", valor);
-            }
+            if (item.vit !== undefined)
+                criarStatus("vit", Math.max(0, item.vit - item.reducao.vit * cristais));
 
-            if (item.def !== undefined) {
-                const reducao = (item.reducao?.def || 0) * cristais;
-                const valor = Math.max(0, item.def - reducao);
-                criarStatus("🛡 Def", valor);
-            }
+            if (item.def !== undefined)
+                criarStatus("def", Math.max(0, item.def - item.reducao.def * cristais));
 
-            if (item.atk !== undefined) {
-                const reducao = (item.reducao?.atk || 0) * cristais;
-                const valor = Math.max(0, item.atk - reducao);
-                criarStatus("⚔ Ataque", valor);
-            }
+            if (item.atk !== undefined)
+                criarStatus("atk", Math.max(0, item.atk - item.reducao.atk * cristais));
 
-            if (item.pen !== undefined) {
-                const reducao = (item.reducao?.pen || 0) * cristais;
-                const valor = Math.max(0, item.pen - reducao);
-                criarStatus("🗡 Penetração", valor);
-            }
+            if (item.pen !== undefined)
+                criarStatus("pen", Math.max(0, item.pen - item.reducao.pen * cristais));
         }
 
         inputCristais.addEventListener("input", atualizarStatus);
@@ -97,4 +99,90 @@ function renderizarItens() {
     });
 }
 
-renderizarItens();
+// ===== CALCULADORA VISUAL =====
+
+function iniciarCalculadora() {
+
+    const selecaoItens = document.getElementById("selecaoItens");
+    const inputsStatus = document.getElementById("inputsStatus");
+    const resultado = document.getElementById("resultado");
+    const previewImagem = document.getElementById("previewImagem");
+    const previewNome = document.getElementById("previewNome");
+
+    let itemSelecionado = null;
+
+    database.itens.forEach(item => {
+        const div = document.createElement("div");
+        div.classList.add("item-selecao");
+
+        div.innerHTML = `
+            <img src="${item.imagem}">
+            <span>${item.nome}</span>
+        `;
+
+        div.addEventListener("click", () => {
+            document.querySelectorAll(".item-selecao").forEach(i => i.classList.remove("ativo"));
+            div.classList.add("ativo");
+
+            itemSelecionado = item;
+            atualizarCalculadora();
+        });
+
+        selecaoItens.appendChild(div);
+    });
+
+    function atualizarCalculadora() {
+        if (!itemSelecionado) return;
+
+        inputsStatus.innerHTML = "";
+        resultado.innerHTML = "";
+
+        previewImagem.src = itemSelecionado.imagem;
+        previewNome.textContent = itemSelecionado.nome;
+
+        function criarInput(tipo, valorBase) {
+            const div = document.createElement("div");
+            div.classList.add("linha-status");
+
+            div.innerHTML = `
+                <label>${iconesStatus[tipo]} ${tipo.toUpperCase()} (Base: ${valorBase})</label>
+                <input type="number" id="input_${tipo}" min="0" max="${valorBase}" value="0">
+            `;
+
+            inputsStatus.appendChild(div);
+            div.querySelector("input").addEventListener("input", calcularCristais);
+        }
+
+        if (itemSelecionado.vit !== undefined) criarInput("vit", itemSelecionado.vit);
+        if (itemSelecionado.def !== undefined) criarInput("def", itemSelecionado.def);
+        if (itemSelecionado.atk !== undefined) criarInput("atk", itemSelecionado.atk);
+        if (itemSelecionado.pen !== undefined) criarInput("pen", itemSelecionado.pen);
+    }
+
+    function calcularCristais() {
+        let maxCristais = 0;
+
+        ["vit", "def", "atk", "pen"].forEach(tipo => {
+            if (itemSelecionado[tipo] !== undefined) {
+                const input = document.getElementById(`input_${tipo}`);
+                const valorDesejado = parseInt(input.value) || 0;
+                const reducao = itemSelecionado.reducao[tipo];
+
+                const cristais = Math.ceil((itemSelecionado[tipo] - valorDesejado) / reducao);
+                if (cristais > maxCristais) maxCristais = cristais;
+            }
+        });
+
+        maxCristais = Math.max(0, maxCristais);
+
+        resultado.innerHTML = `
+            <img src="img/cristal.gif" class="cristal-resultado">
+            Cristais necessários: <strong>${maxCristais}</strong>
+        `;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    renderizarItens();
+    iniciarCalculadora();
+});
